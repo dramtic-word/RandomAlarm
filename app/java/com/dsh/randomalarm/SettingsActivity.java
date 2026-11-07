@@ -580,20 +580,20 @@ public class SettingsActivity extends Activity {
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         final android.widget.EditText eh = new android.widget.EditText(this);
-        eh.setHint("0~99 时");
+        eh.setHint("0~99");
         eh.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         eh.setText(String.valueOf(p.seconds / 3600));
         final android.widget.EditText em = new android.widget.EditText(this);
-        em.setHint("0~59 分");
+        em.setHint("0~59");
         em.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         em.setText(String.valueOf((p.seconds % 3600) / 60));
         final android.widget.EditText es = new android.widget.EditText(this);
-        es.setHint("0~59 秒");
+        es.setHint("0~59");
         es.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         es.setText(String.valueOf(p.seconds % 60));
-        row.addView(eh);
-        row.addView(em);
-        row.addView(es);
+        row.addView(fieldWithUnit(eh, "时"), fieldParams());
+        row.addView(fieldWithUnit(em, "分"), fieldParams());
+        row.addView(fieldWithUnit(es, "秒"), fieldParams());
         final android.widget.EditText el = new android.widget.EditText(this);
         el.setHint("备注");
         el.setText(p.label);
@@ -641,19 +641,19 @@ public class SettingsActivity extends Activity {
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         final android.widget.EditText eh = new android.widget.EditText(this);
-        eh.setHint("0~99 时");
+        eh.setHint("0~99");
         eh.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         final android.widget.EditText em = new android.widget.EditText(this);
-        em.setHint("0~59 分");
+        em.setHint("0~59");
         em.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         final android.widget.EditText es = new android.widget.EditText(this);
-        es.setHint("0~59 秒");
+        es.setHint("0~59");
         es.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        row.addView(eh);
-        row.addView(em);
-        row.addView(es);
+        row.addView(fieldWithUnit(eh, "时"), fieldParams());
+        row.addView(fieldWithUnit(em, "分"), fieldParams());
+        row.addView(fieldWithUnit(es, "秒"), fieldParams());
         final android.widget.EditText el = new android.widget.EditText(this);
-        el.setHint("备注（如：泡面、煮蛋）");
+        el.setHint("备注");
         box.addView(row);
         box.addView(el);
         final android.widget.CheckBox cbSilent = new android.widget.CheckBox(this);
@@ -688,6 +688,24 @@ public class SettingsActivity extends Activity {
                 })
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    private android.widget.LinearLayout fieldWithUnit(android.widget.EditText et, String unit) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        box.addView(et, new android.widget.LinearLayout.LayoutParams(0,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.TextView tv = new android.widget.TextView(this);
+        tv.setText(unit);
+        tv.setTextColor(0xFF9A9AA5);
+        box.addView(tv);
+        return box;
+    }
+
+    private android.widget.LinearLayout.LayoutParams fieldParams() {
+        return new android.widget.LinearLayout.LayoutParams(0,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
     }
 
     private int parseInt(String s) {

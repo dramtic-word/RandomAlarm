@@ -185,7 +185,7 @@ public class Prefs {
         String raw = sp(c).getString("timerPresets", "300,600,900,1800,3600");
         java.util.List<TimerPreset> out = new java.util.ArrayList<>();
         for (String item : raw.split(",")) {
-            String[] parts = item.split("\\|", 3);
+            String[] parts = item.split("\\|", 4);
             try {
                 int v = Integer.parseInt(parts[0].trim());
                 if (v > 0) {
