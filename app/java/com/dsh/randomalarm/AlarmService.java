@@ -40,6 +40,8 @@ public class AlarmService extends Service {
     public static volatile int currentDuration = 0;
     public static volatile boolean playing = false;
     public static volatile long ringStartAt = 0;
+    public static volatile boolean timerSilentNow = false;
+    public static volatile boolean timerVibrateNow = true;
 
     private MediaPlayer player;
     private ParcelFileDescriptor pfd;
@@ -125,6 +127,8 @@ public class AlarmService extends Service {
             alarm = null;
             String tl = intent != null ? intent.getStringExtra("timerLabel") : null;
             if (tl != null) Prefs.setTimerLabel(this, tl);
+            timerSilentNow = intent != null && intent.getBooleanExtra("timerSilent", false);
+            timerVibrateNow = intent == null || intent.getBooleanExtra("timerVibrate", true);
             acquireWakeLock();
             startVibration();
             goForeground();
@@ -163,7 +167,7 @@ public class AlarmService extends Service {
     }
 
     private void startVibration() {
-        boolean vibrate = alarm != null ? alarm.vibrate : Prefs.vibrate(this);
+        boolean vibrate = alarm != null ? alarm.vibrate : timerVibrateNow;
         if (!vibrate) return;
         vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         if (vibrator == null || !vibrator.hasVibrator()) return;
@@ -254,7 +258,7 @@ public class AlarmService extends Service {
             }
             return;
         }
-        if (alarm == null && Prefs.timerSilent(this)) {
+        if (alarm == null && timerSilentNow) {
             currentTitle = "静音计时器";
             currentArtist = "只震动，不发声";
             HistoryStore.add(this, "静音", "静音计时器");

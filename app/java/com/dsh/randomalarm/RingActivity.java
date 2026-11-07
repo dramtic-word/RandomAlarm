@@ -118,7 +118,7 @@ public class RingActivity extends Activity {
             snooze.setText(getString(R.string.snooze, alarm.snoozeMinutes));
         }
 
-        boolean silentRing = alarm != null ? alarm.silent : Prefs.timerSilent(this);
+        boolean silentRing = alarm != null ? alarm.silent : AlarmService.timerSilentNow;
         if (silentRing) {
             seekRow.setVisibility(View.GONE);
         }

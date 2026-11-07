@@ -310,7 +310,8 @@ public class MainActivity extends Activity {
         String[] items = new String[presets.size() + 2];
         for (int i = 0; i < presets.size(); i++) {
             Prefs.TimerPreset p = presets.get(i);
-            items[i] = formatPreset(p.seconds) + (p.label.isEmpty() ? "" : " ☑ " + p.label);
+            items[i] = formatPreset(p.seconds) + (p.label.isEmpty() ? "" : "·" + p.label)
+                    + (p.silent ? "·静音" : "");
         }
         items[presets.size()] = "自定义…";
         items[presets.size() + 1] = "管理快捷时间…";
@@ -319,7 +320,7 @@ public class MainActivity extends Activity {
                 .setItems(items, (d, which) -> {
                     if (which < presets.size()) {
                         Prefs.TimerPreset p = presets.get(which);
-                        startTimer(p.seconds, p.label);
+                        startTimer(p.seconds, p.label, p.silent, p.vibrate);
                     } else if (which == presets.size()) {
                         showCustomTimerDialog();
                     } else {
@@ -335,13 +336,13 @@ public class MainActivity extends Activity {
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         final android.widget.EditText eh = new android.widget.EditText(this);
-        eh.setHint("0~99");
+        eh.setHint("0~99 时");
         eh.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         final android.widget.EditText em = new android.widget.EditText(this);
-        em.setHint("0~59");
+        em.setHint("0~59 分");
         em.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         final android.widget.EditText es = new android.widget.EditText(this);
-        es.setHint("0~59");
+        es.setHint("0~59 秒");
         es.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         row.addView(eh);
         row.addView(em);
@@ -350,6 +351,21 @@ public class MainActivity extends Activity {
         el.setHint("备注（可选）");
         box.addView(row);
         box.addView(el);
+        final android.widget.CheckBox cbSilent = new android.widget.CheckBox(this);
+        cbSilent.setText("静音播放");
+        cbSilent.setTextColor(0xFFF2F2F7);
+        final android.widget.CheckBox cbVibrate = new android.widget.CheckBox(this);
+        cbVibrate.setText("震动");
+        cbVibrate.setTextColor(0xFFF2F2F7);
+        cbVibrate.setChecked(Prefs.vibrate(this));
+        android.widget.LinearLayout cbRow = new android.widget.LinearLayout(this);
+        cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        cbRow.addView(cbSilent);
+        cbRow.addView(cbVibrate);
+        cbVibrate.setVisibility(View.GONE);
+        cbSilent.setOnCheckedChangeListener((v, checked) ->
+                cbVibrate.setVisibility(checked ? View.VISIBLE : View.GONE));
+        box.addView(cbRow);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("自定义计时")
                 .setView(box)
@@ -357,7 +373,7 @@ public class MainActivity extends Activity {
                     int total = parseInt(eh.getText().toString()) * 3600
                             + parseInt(em.getText().toString()) * 60
                             + parseInt(es.getText().toString());
-                    if (total > 0) startTimer(total, el.getText().toString().trim());
+                    if (total > 0) startTimer(total, el.getText().toString().trim(), cbSilent.isChecked(), cbVibrate.isChecked());
                 })
                 .setNegativeButton("取消", null)
                 .show();
@@ -389,7 +405,7 @@ public class MainActivity extends Activity {
         return sb.toString();
     }
 
-    private void startTimer(int seconds, String note) {
+    private void startTimer(int seconds, String note, boolean silent, boolean vibrate) {
         long at = System.currentTimeMillis() + seconds * 1000L;
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
         if (am == null) return;
@@ -397,10 +413,14 @@ public class MainActivity extends Activity {
         it.id = System.currentTimeMillis() * 1000L + (long) (Math.random() * 1000);
         it.at = at;
         it.label = note;
+        it.silent = silent;
+        it.vibrate = vibrate;
         Intent i = new Intent(this, TimerReceiver.class);
         i.setAction(TimerReceiver.ACTION_TIMER);
         i.putExtra("timerId", it.id);
         i.putExtra("timerLabel", note);
+        i.putExtra("timerSilent", silent);
+        i.putExtra("timerVibrate", vibrate);
         PendingIntent pi = PendingIntent.getBroadcast(this, timerRequestCode(it.id), i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try {
@@ -454,6 +474,7 @@ public class MainActivity extends Activity {
             tv.setTextColor(0xFFBFE8C9);
             tv.setTextSize(15);
             String note = it.label.isEmpty() ? "计时器" : "计时器 · " + it.label;
+            if (it.silent) note += " · 静音";
             tv.setText(note + " · 还有 " + formatClock(it.at - now) + " 响铃");
             android.widget.LinearLayout.LayoutParams lp =
                     new android.widget.LinearLayout.LayoutParams(0,

@@ -16,11 +16,15 @@ public class TimerReceiver extends BroadcastReceiver {
         long id = intent.getLongExtra("timerId", -1);
         String label = intent.getStringExtra("timerLabel");
         if (label == null) label = "";
+        boolean silent = intent.getBooleanExtra("timerSilent", false);
+        boolean vibrate = intent.getBooleanExtra("timerVibrate", true);
         if (id >= 0) TimerStore.remove(app, id);
         Prefs.setTimerLabel(app, label);
         Intent svc = new Intent(app, AlarmService.class);
         svc.setAction(AlarmService.ACTION_TIMER);
         svc.putExtra("timerLabel", label);
+        svc.putExtra("timerSilent", silent);
+        svc.putExtra("timerVibrate", vibrate);
         try {
             if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(svc);
             else app.startService(svc);

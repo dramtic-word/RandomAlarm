@@ -17,6 +17,8 @@ public class TimerStore {
         public long id;
         public long at;
         public String label = "";
+        public boolean silent;
+        public boolean vibrate = true;
     }
 
     private static SharedPreferences sp(Context c) {
@@ -36,6 +38,8 @@ public class TimerStore {
                 it.id = o.optLong("id");
                 it.at = o.optLong("at");
                 it.label = o.optString("label", "");
+                it.silent = o.optBoolean("silent", false);
+                it.vibrate = o.optBoolean("vibrate", true);
                 out.add(it);
             }
         } catch (Exception ignored) {
@@ -52,6 +56,8 @@ public class TimerStore {
                 o.put("id", it.id);
                 o.put("at", it.at);
                 o.put("label", it.label);
+                o.put("silent", it.silent);
+                o.put("vibrate", it.vibrate);
                 arr.put(o);
             }
         } catch (Exception ignored) {

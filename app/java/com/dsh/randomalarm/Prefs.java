@@ -162,10 +162,22 @@ public class Prefs {
     public static class TimerPreset {
         public int seconds;
         public String label;
+        public boolean silent;
+        public boolean vibrate;
 
         public TimerPreset(int seconds, String label) {
+            this(seconds, label, false, true);
+        }
+
+        public TimerPreset(int seconds, String label, boolean silent) {
+            this(seconds, label, silent, true);
+        }
+
+        public TimerPreset(int seconds, String label, boolean silent, boolean vibrate) {
             this.seconds = seconds;
             this.label = label == null ? "" : label;
+            this.silent = silent;
+            this.vibrate = vibrate;
         }
     }
 
@@ -173,11 +185,14 @@ public class Prefs {
         String raw = sp(c).getString("timerPresets", "300,600,900,1800,3600");
         java.util.List<TimerPreset> out = new java.util.ArrayList<>();
         for (String item : raw.split(",")) {
-            String[] parts = item.split("\\|", 2);
+            String[] parts = item.split("\\|", 3);
             try {
                 int v = Integer.parseInt(parts[0].trim());
                 if (v > 0) {
-                    out.add(new TimerPreset(v, parts.length > 1 ? parts[1].trim() : ""));
+                    String label = parts.length > 1 ? parts[1].trim() : "";
+                    boolean silent = parts.length > 2 && "1".equals(parts[2].trim());
+                    boolean vibrate = parts.length <= 3 || "1".equals(parts[3].trim());
+                    out.add(new TimerPreset(v, label, silent, vibrate));
                 }
             } catch (Exception ignored) {
             }
@@ -267,9 +282,10 @@ public class Prefs {
         for (TimerPreset p : list) {
             if (sb.length() > 0) sb.append(',');
             sb.append(p.seconds);
-            if (p.label != null && !p.label.isEmpty()) {
-                sb.append('|').append(p.label.replace(',', ' ').replace('|', ' '));
-            }
+            String label = p.label == null ? "" : p.label.replace(',', ' ').replace('|', ' ');
+            sb.append('|').append(label)
+                    .append('|').append(p.silent ? "1" : "0")
+                    .append('|').append(p.vibrate ? "1" : "0");
         }
         sp(c).edit().putString("timerPresets", sb.toString()).apply();
     }

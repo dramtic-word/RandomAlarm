@@ -32,7 +32,7 @@ public class SettingsActivity extends Activity {
     private static final String[] SWIPE_TEXT = {"禁止", "关闭", "贪睡", "切歌"};
     private static final String[] ORIENT_TEXT = {"自由（跟随系统）", "强制竖屏", "强制横屏"};
     private static final int[] PRE_ALERT = {0, 5, 10, 15, 30};
-    private Switch swRandom, swFade, swVibrate, swTimerSilent;
+    private Switch swRandom, swFade, swVibrate;
     private Spinner spSnooze, spFadeSec, spMaxVolume, spInitVolume, spRingTime, spTimeoutAction, spTimeoutCount, spStartMin, spStartMax, spCover, spMinRing;
     private Spinner spSwipeUp, spSwipeDown, spSwipeLeft, spSwipeRight, spOrientation, spPreAlert;
     private android.widget.LinearLayout presetBox;
@@ -65,7 +65,6 @@ public class SettingsActivity extends Activity {
         spSwipeRight = findViewById(R.id.sp_swipe_right);
         spOrientation = findViewById(R.id.sp_orientation);
         spPreAlert = findViewById(R.id.sp_pre_alert);
-        swTimerSilent = findViewById(R.id.sw_timer_silent);
         presetBox = findViewById(R.id.preset_box);
         tvFolder = findViewById(R.id.tv_def_folder);
 
@@ -387,10 +386,6 @@ public class SettingsActivity extends Activity {
         NumberSpinner.bind(this, spPreAlert, PRE_ALERT, "分钟", 0, 120,
                 Prefs.preAlertMinutes(this), v -> Prefs.setPreAlertMinutes(this, v));
 
-        swTimerSilent.setChecked(Prefs.timerSilent(this));
-        swTimerSilent.setOnCheckedChangeListener((v, checked) ->
-                Prefs.setTimerSilent(this, checked));
-
         findViewById(R.id.btn_def_pick).setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -528,7 +523,8 @@ public class SettingsActivity extends Activity {
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             android.widget.TextView tv = new android.widget.TextView(this);
             String text = formatPreset(presets.get(i).seconds);
-            if (!presets.get(i).label.isEmpty()) text += " ☑ " + presets.get(i).label;
+            if (!presets.get(i).label.isEmpty()) text += "·" + presets.get(i).label;
+            if (presets.get(i).silent) text += "·静音";
             tv.setText(text);
             tv.setTextColor(0xFFF2F2F7);
             tv.setTextSize(15);
@@ -584,15 +580,15 @@ public class SettingsActivity extends Activity {
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         final android.widget.EditText eh = new android.widget.EditText(this);
-        eh.setHint("0~99");
+        eh.setHint("0~99 时");
         eh.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         eh.setText(String.valueOf(p.seconds / 3600));
         final android.widget.EditText em = new android.widget.EditText(this);
-        em.setHint("0~59");
+        em.setHint("0~59 分");
         em.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         em.setText(String.valueOf((p.seconds % 3600) / 60));
         final android.widget.EditText es = new android.widget.EditText(this);
-        es.setHint("0~59");
+        es.setHint("0~59 秒");
         es.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         es.setText(String.valueOf(p.seconds % 60));
         row.addView(eh);
@@ -603,6 +599,22 @@ public class SettingsActivity extends Activity {
         el.setText(p.label);
         box.addView(row);
         box.addView(el);
+        final android.widget.CheckBox cbSilent = new android.widget.CheckBox(this);
+        cbSilent.setText("静音播放");
+        cbSilent.setTextColor(0xFFF2F2F7);
+        cbSilent.setChecked(p.silent);
+        final android.widget.CheckBox cbVibrate = new android.widget.CheckBox(this);
+        cbVibrate.setText("震动");
+        cbVibrate.setTextColor(0xFFF2F2F7);
+        cbVibrate.setChecked(p.vibrate);
+        android.widget.LinearLayout cbRow = new android.widget.LinearLayout(this);
+        cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        cbRow.addView(cbSilent);
+        cbRow.addView(cbVibrate);
+        cbVibrate.setVisibility(p.silent ? View.VISIBLE : View.GONE);
+        cbSilent.setOnCheckedChangeListener((v, checked) ->
+                cbVibrate.setVisibility(checked ? View.VISIBLE : View.GONE));
+        box.addView(cbRow);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("编辑快捷时间")
                 .setView(box)
@@ -613,7 +625,7 @@ public class SettingsActivity extends Activity {
                     if (total <= 0) return;
                     java.util.List<Prefs.TimerPreset> cur = Prefs.timerPresets(this);
                     if (index < cur.size()) {
-                        cur.set(index, new Prefs.TimerPreset(total, el.getText().toString().trim()));
+                        cur.set(index, new Prefs.TimerPreset(total, el.getText().toString().trim(), cbSilent.isChecked(), cbVibrate.isChecked()));
                     }
                     java.util.Collections.sort(cur, (a, b) -> Integer.compare(a.seconds, b.seconds));
                     Prefs.setTimerPresets(this, cur);
@@ -629,13 +641,13 @@ public class SettingsActivity extends Activity {
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         final android.widget.EditText eh = new android.widget.EditText(this);
-        eh.setHint("0~99");
+        eh.setHint("0~99 时");
         eh.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         final android.widget.EditText em = new android.widget.EditText(this);
-        em.setHint("0~59");
+        em.setHint("0~59 分");
         em.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         final android.widget.EditText es = new android.widget.EditText(this);
-        es.setHint("0~59");
+        es.setHint("0~59 秒");
         es.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         row.addView(eh);
         row.addView(em);
@@ -644,6 +656,21 @@ public class SettingsActivity extends Activity {
         el.setHint("备注（如：泡面、煮蛋）");
         box.addView(row);
         box.addView(el);
+        final android.widget.CheckBox cbSilent = new android.widget.CheckBox(this);
+        cbSilent.setText("静音播放");
+        cbSilent.setTextColor(0xFFF2F2F7);
+        final android.widget.CheckBox cbVibrate = new android.widget.CheckBox(this);
+        cbVibrate.setText("震动");
+        cbVibrate.setTextColor(0xFFF2F2F7);
+        cbVibrate.setChecked(Prefs.vibrate(this));
+        android.widget.LinearLayout cbRow = new android.widget.LinearLayout(this);
+        cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        cbRow.addView(cbSilent);
+        cbRow.addView(cbVibrate);
+        cbVibrate.setVisibility(View.GONE);
+        cbSilent.setOnCheckedChangeListener((v, checked) ->
+                cbVibrate.setVisibility(checked ? View.VISIBLE : View.GONE));
+        box.addView(cbRow);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("添加快捷时间")
                 .setView(box)
@@ -653,7 +680,7 @@ public class SettingsActivity extends Activity {
                             + parseInt(es.getText().toString());
                     if (total <= 0) return;
                     java.util.List<Prefs.TimerPreset> list = Prefs.timerPresets(this);
-                    list.add(new Prefs.TimerPreset(total, el.getText().toString().trim()));
+                    list.add(new Prefs.TimerPreset(total, el.getText().toString().trim(), cbSilent.isChecked(), cbVibrate.isChecked()));
                     java.util.Collections.sort(list,
                             (a, b) -> Integer.compare(a.seconds, b.seconds));
                     Prefs.setTimerPresets(this, list);

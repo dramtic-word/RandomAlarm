@@ -210,8 +210,9 @@ public class EditActivity extends Activity {
         } else {
             alarm = new Alarm();
             alarm.id = System.currentTimeMillis();
-            alarm.hour = 7;
-            alarm.minute = 0;
+            java.util.Calendar nowC = java.util.Calendar.getInstance();
+            alarm.hour = nowC.get(java.util.Calendar.HOUR_OF_DAY);
+            alarm.minute = nowC.get(java.util.Calendar.MINUTE);
             snoozeVal = Prefs.snooze(this);
             fadeVal = Prefs.fadeSeconds(this);
             maxVolVal = Prefs.maxVolume(this);
@@ -220,8 +221,8 @@ public class EditActivity extends Activity {
             minRingVal = Prefs.minRingSeconds(this);
             countVal = Prefs.timeoutSnoozeCount(this);
             timeoutActionVal = Prefs.timeoutAction(this);
-            picker.setHour(7);
-            picker.setMinute(0);
+            picker.setHour(alarm.hour);
+            picker.setMinute(alarm.minute);
             swSilent.setChecked(false);
             swFade.setChecked(Prefs.fadeIn(this));
             swVibrate.setChecked(Prefs.vibrate(this));
