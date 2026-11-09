@@ -93,6 +93,8 @@ public class AlarmScheduler {
         long preAt = at - preMinutes * 60_000L;
         if (preMinutes > 0 && preAt > System.currentTimeMillis()) {
             try {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, preAt, pre);
+            } catch (SecurityException e) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, preAt, pre);
             } catch (Exception ignored) {
             }

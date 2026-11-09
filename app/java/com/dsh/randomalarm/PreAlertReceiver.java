@@ -10,7 +10,7 @@ import android.content.Intent;
 
 /** 闹钟响铃前的提醒通知（带“贪睡”和“停止”快捷操作）。 */
 public class PreAlertReceiver extends BroadcastReceiver {
-    public static final String CHANNEL = "pre_alert";
+    public static final String CHANNEL = "pre_alert_v2";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -30,8 +30,15 @@ public class PreAlertReceiver extends BroadcastReceiver {
                 Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (android.os.Build.VERSION.SDK_INT >= 26) {
+            try {
+                nm.deleteNotificationChannel("pre_alert");
+            } catch (Exception ignored) {
+            }
             NotificationChannel ch = new NotificationChannel(CHANNEL, "闹钟预告",
-                    NotificationManager.IMPORTANCE_DEFAULT);
+                    NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
         Intent open = new Intent(context, MainActivity.class);
@@ -56,6 +63,9 @@ public class PreAlertReceiver extends BroadcastReceiver {
                 .setContentText(text)
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setTimeoutAfter(30 * 60_000L)
                 .setContentIntent(pi)
                 .addAction(new Notification.Action.Builder(
