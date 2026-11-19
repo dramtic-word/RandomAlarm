@@ -204,7 +204,7 @@ public class AlarmService extends Service {
         }
         NotificationChannel ch = new NotificationChannel("alarm_silent", "闹钟",
                 NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("闹钟响铃（不弹出）");
+        ch.setDescription("闹钟响铃");
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);

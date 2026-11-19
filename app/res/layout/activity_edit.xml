@@ -44,12 +44,6 @@
             android:textColor="#F2F2F7"
             android:textSize="16sp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="开启后自动隐藏所有发声相关设置"
-            android:textColor="#9A9AA5"
-            android:textSize="13sp" />
 
         <LinearLayout
             android:id="@+id/sound_group"
@@ -66,12 +60,6 @@
                 android:textColor="#F2F2F7"
                 android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/fade_in_desc"
-                android:textColor="#9A9AA5"
-                android:textSize="13sp" />
 
             <LinearLayout
                 android:id="@+id/fade_group"
@@ -178,7 +166,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="指定歌曲：未指定（随机播放）"
+                android:text="指定歌曲：未指定"
                 android:textColor="#F2F2F7"
                 android:textSize="14sp" />
 
@@ -211,6 +199,8 @@
                     android:textColor="#9A9AA5"
                     android:textSize="14sp" />
             </LinearLayout>
+
+        </LinearLayout>
 
             <TextView
                 android:id="@+id/tv_stop_app"
@@ -250,7 +240,6 @@
                     android:textColor="#9A9AA5"
                     android:textSize="14sp" />
             </LinearLayout>
-        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -269,7 +258,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="最小响铃时长（未到点不能操作）"
+            android:text="最小响铃时长"
             android:textColor="#9A9AA5"
             android:textSize="13sp" />
 
@@ -335,12 +324,6 @@
             android:textColor="#F2F2F7"
             android:textSize="16sp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/vibrate_desc"
-            android:textColor="#9A9AA5"
-            android:textSize="13sp" />
 
         <Switch
             android:id="@+id/sw_delete"

@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
             java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat(
                     "HH:mm", java.util.Locale.getDefault());
             nextCountdown.setText("贪睡中 · " + fmt.format(new java.util.Date(bestAt))
-                    + " 再响（还有 " + formatDuration(bestAt - now) + "）");
+                    + " 再响 · 还有 " + formatDuration(bestAt - now));
         } else {
             nextCountdown.setText("还有 " + formatDuration(bestAt - now) + "响铃");
         }
@@ -581,7 +581,7 @@ public class MainActivity extends Activity {
             problems.add("电池优化白名单");
         }
         if (!Settings.canDrawOverlays(this)) {
-            problems.add("后台弹出界面（可选）");
+            problems.add("后台弹出界面");
         }
 
         if (problems.isEmpty()) {

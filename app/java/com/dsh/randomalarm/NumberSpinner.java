@@ -74,7 +74,7 @@ public class NumberSpinner {
         et.setHint(min + "~" + max);
         et.setText(String.valueOf(current));
         new AlertDialog.Builder(act)
-                .setTitle("自定义（" + unit + "）")
+                .setTitle("自定义 " + unit)
                 .setView(et)
                 .setPositiveButton("确定", (d, w) -> {
                     int v;

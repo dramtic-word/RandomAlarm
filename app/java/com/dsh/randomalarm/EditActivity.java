@@ -411,7 +411,7 @@ public class EditActivity extends Activity {
     private void updateSongText() {
         if (tvSong == null) return;
         if (songUri == null || songUri.isEmpty()) {
-            tvSong.setText("指定歌曲：未指定（随机播放）");
+            tvSong.setText("指定歌曲：未指定");
         } else {
             tvSong.setText("指定歌曲：" + MusicLibrary.displayName(this, Uri.parse(songUri)));
         }

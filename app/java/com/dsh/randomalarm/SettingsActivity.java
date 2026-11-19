@@ -34,7 +34,7 @@ public class SettingsActivity extends Activity {
     private static final int[] MIN_RING = {0, 3, 5, 10, 15};
     private static final String[] MIN_RING_TEXT = {"不限制", "3 秒", "5 秒", "10 秒", "15 秒"};
     private static final String[] SWIPE_TEXT = {"禁止", "关闭", "贪睡", "切歌"};
-    private static final String[] ORIENT_TEXT = {"自由（跟随系统）", "强制竖屏", "强制横屏"};
+    private static final String[] ORIENT_TEXT = {"自由", "强制竖屏", "强制横屏"};
     private static final int[] PRE_ALERT = {0, 5, 10, 15, 30};
     private Switch swRandom, swFade, swVibrate;
     private Spinner spSnooze, spFadeSec, spMaxVolume, spInitVolume, spRingTime, spTimeoutAction, spTimeoutCount, spStartMin, spStartMax, spCover, spMinRing;
@@ -582,7 +582,7 @@ public class SettingsActivity extends Activity {
             sb.append('\n');
         }
         new android.app.AlertDialog.Builder(this)
-                .setTitle("响铃历史（最近 " + n + " 条）")
+                .setTitle("响铃历史")
                 .setMessage(sb.toString())
                 .setPositiveButton("关闭", null)
                 .setNeutralButton("清空", (d, w) -> {
@@ -620,7 +620,7 @@ public class SettingsActivity extends Activity {
     private void confirmApplyAll() {
         new android.app.AlertDialog.Builder(this)
                 .setTitle("应用到所有闹钟")
-                .setMessage("将当前默认设置（随机起播、渐强、音量、响铃时长、到点行为、贪睡、震动、音乐来源）覆盖到全部已创建的闹钟？\n\n时间和重复星期保持不变。")
+                .setMessage("将当前默认设置覆盖到全部已创建的闹钟？时间和重复星期保持不变。")
                 .setPositiveButton("应用", (d, w) -> applyAll())
                 .setNegativeButton("取消", null)
                 .show();
@@ -981,7 +981,7 @@ public class SettingsActivity extends Activity {
     private void updateTimerSongText() {
         if (tvTimerSong == null) return;
         if (timerSongUri == null || timerSongUri.isEmpty()) {
-            tvTimerSong.setText("指定歌曲：未指定（随机播放）");
+            tvTimerSong.setText("指定歌曲：未指定");
         } else {
             tvTimerSong.setText("指定歌曲：" + MusicLibrary.displayName(this, Uri.parse(timerSongUri)));
         }
@@ -1008,9 +1008,9 @@ public class SettingsActivity extends Activity {
         TextView tv = findViewById(R.id.tv_def_stop_app);
         if (tv == null) return;
         if (defAppPkg == null || defAppPkg.isEmpty()) {
-            tv.setText("停止后打开（默认）：不打开");
+            tv.setText("停止后打开：不打开");
         } else {
-            tv.setText("停止后打开（默认）："
+            tv.setText("停止后打开："
                     + (defAppName == null || defAppName.isEmpty() ? defAppPkg : defAppName));
         }
     }
@@ -1031,7 +1031,7 @@ public class SettingsActivity extends Activity {
         TextView tv = findViewById(R.id.tv_def_song);
         if (tv == null) return;
         if (defSongUri == null || defSongUri.isEmpty()) {
-            tv.setText("指定歌曲：未指定（随机播放）");
+            tv.setText("指定歌曲：未指定");
         } else {
             tv.setText("指定歌曲：" + MusicLibrary.displayName(this, Uri.parse(defSongUri)));
         }
