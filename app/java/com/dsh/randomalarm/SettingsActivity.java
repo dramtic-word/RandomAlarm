@@ -15,6 +15,7 @@ import android.widget.TextView;
 public class SettingsActivity extends Activity {
     private static final int REQ_FOLDER = 300;
     private static final int REQ_SONG = 301;
+    private static final int REQ_APP = 302;
     private static final int[] SNOOZE = {5, 10, 15, 20, 30};
     private static final int[] FADE_SEC = {30, 60, 120, 300, 600};
     private static final String[] FADE_TEXT = {"30 秒", "1 分钟", "2 分钟", "5 分钟", "10 分钟"};
@@ -39,6 +40,8 @@ public class SettingsActivity extends Activity {
     private TextView tvFolder;
     private String folderUri = "";
     private String defSongUri = "";
+    private String defAppPkg = "";
+    private String defAppName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -161,6 +164,16 @@ public class SettingsActivity extends Activity {
             defSongUri = "";
             Prefs.setSongUri(this, "");
             updateDefSongText();
+        });
+        defAppPkg = Prefs.defaultAppPackage(this);
+        defAppName = Prefs.defaultAppName(this);
+        updateDefStopAppText();
+        findViewById(R.id.btn_def_pick_app).setOnClickListener(v -> pickDefApp());
+        findViewById(R.id.btn_def_clear_app).setOnClickListener(v -> {
+            defAppPkg = "";
+            defAppName = "";
+            Prefs.setDefaultApp(this, "", "");
+            updateDefStopAppText();
         });
         for (int i = 0; i < SNOOZE.length; i++) {
             if (SNOOZE[i] == Prefs.snooze(this)) spSnooze.setSelection(i);
@@ -754,6 +767,32 @@ public class SettingsActivity extends Activity {
             defSongUri = uri.toString();
             Prefs.setSongUri(this, defSongUri);
             updateDefSongText();
+        }
+        if (requestCode == REQ_APP && resultCode == RESULT_OK && data != null) {
+            defAppPkg = data.getStringExtra(AppPickerActivity.EXTRA_PACKAGE);
+            defAppName = data.getStringExtra(AppPickerActivity.EXTRA_NAME);
+            if (defAppPkg == null) defAppPkg = "";
+            if (defAppName == null) defAppName = "";
+            Prefs.setDefaultApp(this, defAppPkg, defAppName);
+            updateDefStopAppText();
+        }
+    }
+
+    private void pickDefApp() {
+        try {
+            startActivityForResult(new Intent(this, AppPickerActivity.class), REQ_APP);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void updateDefStopAppText() {
+        TextView tv = findViewById(R.id.tv_def_stop_app);
+        if (tv == null) return;
+        if (defAppPkg == null || defAppPkg.isEmpty()) {
+            tv.setText("停止后打开（默认）：不打开");
+        } else {
+            tv.setText("停止后打开（默认）："
+                    + (defAppName == null || defAppName.isEmpty() ? defAppPkg : defAppName));
         }
     }
 

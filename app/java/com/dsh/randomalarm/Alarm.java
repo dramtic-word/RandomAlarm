@@ -42,6 +42,10 @@ public class Alarm {
     public String songUri = "";
     public int snoozeMinutes = 5;
     public String label = "";
+    /** 停止后要打开的应用包名，空表示不打开 */
+    public String appPackage = "";
+    /** 停止后要打开的应用名称（仅用于显示） */
+    public String appName = "";
 
     public boolean repeats() {
         return daysMask != 0;
@@ -92,6 +96,8 @@ public class Alarm {
         o.put("songUri", songUri);
         o.put("snooze", snoozeMinutes);
         o.put("label", label);
+        o.put("appPackage", appPackage);
+        o.put("appName", appName);
         return o;
     }
 
@@ -122,6 +128,8 @@ public class Alarm {
         a.songUri = o.optString("songUri", "");
         a.snoozeMinutes = Math.max(1, o.optInt("snooze", 5));
         a.label = o.optString("label", "");
+        a.appPackage = o.optString("appPackage", "");
+        a.appName = o.optString("appName", "");
         return a;
     }
 }

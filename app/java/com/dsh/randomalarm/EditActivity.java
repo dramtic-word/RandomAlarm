@@ -20,6 +20,7 @@ import android.widget.TimePicker;
 public class EditActivity extends Activity {
     private static final int REQ_FOLDER = 200;
     private static final int REQ_SONG = 201;
+    private static final int REQ_APP = 202;
     private long alarmId = -1;
     private Alarm alarm;
     private TimePicker picker;
@@ -27,9 +28,11 @@ public class EditActivity extends Activity {
     private Switch swFade, swVibrate, swDelete, swSilent;
     private Spinner spSnooze, spFadeSec, spMaxVolume, spInitVolume, spRingTime, spTimeoutAction, spTimeoutCount, spMinRing;
     private EditText etLabel;
-    private TextView tvFolder, tvSong;
+    private TextView tvFolder, tvSong, tvStopApp;
     private String folderUri = "";
     private String songUri = "";
+    private String appPkg = "";
+    private String appName = "";
     private int snoozeVal = 5, fadeVal = 60, maxVolVal = 100, initVolVal = 15,
             ringVal = 0, minRingVal = 5, countVal = 1, timeoutActionVal = 0;
     private static final String[] DAY_NAMES = {"一", "二", "三", "四", "五", "六", "日"};
@@ -67,10 +70,17 @@ public class EditActivity extends Activity {
         etLabel = findViewById(R.id.et_label);
         tvFolder = findViewById(R.id.tv_folder);
         tvSong = findViewById(R.id.tv_song);
+        tvStopApp = findViewById(R.id.tv_stop_app);
         findViewById(R.id.btn_pick_song).setOnClickListener(v -> pickSong());
         findViewById(R.id.btn_clear_song).setOnClickListener(v -> {
             songUri = "";
             updateSongText();
+        });
+        findViewById(R.id.btn_pick_app).setOnClickListener(v -> pickApp());
+        findViewById(R.id.btn_clear_app).setOnClickListener(v -> {
+            appPkg = "";
+            appName = "";
+            updateStopAppText();
         });
 
         String[] snoozeText = new String[SNOOZE.length];
@@ -172,6 +182,9 @@ public class EditActivity extends Activity {
             tvFolder.setText(folderLabel(folderUri));
             songUri = alarm.songUri == null ? "" : alarm.songUri;
             updateSongText();
+            appPkg = alarm.appPackage == null ? "" : alarm.appPackage;
+            appName = alarm.appName == null ? "" : alarm.appName;
+            updateStopAppText();
             for (int i = 0; i < SNOOZE.length; i++) {
                 if (SNOOZE[i] == alarm.snoozeMinutes) spSnooze.setSelection(i);
             }
@@ -260,6 +273,9 @@ public class EditActivity extends Activity {
             tvFolder.setText(folderLabel(folderUri));
             songUri = Prefs.songUri(this);
             updateSongText();
+            appPkg = Prefs.defaultAppPackage(this);
+            appName = Prefs.defaultAppName(this);
+            updateStopAppText();
             delete.setVisibility(View.GONE);
         }
 
@@ -355,6 +371,29 @@ public class EditActivity extends Activity {
             songUri = uri.toString();
             updateSongText();
         }
+        if (requestCode == REQ_APP && resultCode == RESULT_OK && data != null) {
+            appPkg = data.getStringExtra(AppPickerActivity.EXTRA_PACKAGE);
+            appName = data.getStringExtra(AppPickerActivity.EXTRA_NAME);
+            if (appPkg == null) appPkg = "";
+            if (appName == null) appName = "";
+            updateStopAppText();
+        }
+    }
+
+    private void pickApp() {
+        try {
+            startActivityForResult(new Intent(this, AppPickerActivity.class), REQ_APP);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void updateStopAppText() {
+        if (tvStopApp == null) return;
+        if (appPkg == null || appPkg.isEmpty()) {
+            tvStopApp.setText("停止后打开：不打开");
+        } else {
+            tvStopApp.setText("停止后打开：" + (appName == null || appName.isEmpty() ? appPkg : appName));
+        }
     }
 
     private void pickSong() {
@@ -397,6 +436,8 @@ public class EditActivity extends Activity {
         alarm.timeoutSnoozeCount = countVal;
         alarm.folderUri = folderUri;
         alarm.songUri = songUri;
+        alarm.appPackage = appPkg;
+        alarm.appName = appName;
         alarm.label = etLabel.getText().toString().trim();
         alarm.snoozeMinutes = snoozeVal;
         alarm.enabled = true;

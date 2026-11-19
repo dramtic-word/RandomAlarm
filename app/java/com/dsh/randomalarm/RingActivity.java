@@ -188,7 +188,23 @@ public class RingActivity extends Activity {
         if (snooze && alarm != null) {
             AlarmScheduler.snooze(this, alarm, snoozeMinutes);
         }
+        if (!snooze) {
+            launchChosenApp();
+        }
         finish();
+    }
+
+    private void launchChosenApp() {
+        String pkg = alarm != null ? alarm.appPackage : Prefs.defaultAppPackage(this);
+        if (pkg == null || pkg.isEmpty()) return;
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(launch);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private int defaultSnoozeMinutes() {

@@ -63,6 +63,21 @@ public class Prefs {
         return sp(c).getString("lastAlarmLabel", "");
     }
 
+    public static void setDefaultApp(Context c, String pkg, String name) {
+        sp(c).edit()
+                .putString("defaultAppPackage", pkg == null ? "" : pkg)
+                .putString("defaultAppName", name == null ? "" : name)
+                .apply();
+    }
+
+    public static String defaultAppPackage(Context c) {
+        return sp(c).getString("defaultAppPackage", "");
+    }
+
+    public static String defaultAppName(Context c) {
+        return sp(c).getString("defaultAppName", "");
+    }
+
     public static int coverBrightness(Context c) {
         return Math.max(10, Math.min(100, sp(c).getInt("coverBrightness", 60)));
     }
