@@ -403,6 +403,21 @@ public class AlarmService extends Service {
 
     private void onRingTimeout() {
         HistoryStore.add(this, "到点", "响铃时长结束");
+        if (isTimer) {
+            if (Prefs.timerTimeoutAction(this) == 1) {
+                int left = Prefs.timerTimeoutLeft(this);
+                if (left < 0) left = Prefs.timerTimeoutSnoozeCount(this);
+                if (left > 0) {
+                    left--;
+                    Prefs.setTimerTimeoutLeft(this, left);
+                    scheduleTimerSnooze(Prefs.timerSnooze(this));
+                    stopPlayingOnly();
+                    return;
+                }
+            }
+            stopAlarm(false);
+            return;
+        }
         if (alarm != null && alarm.timeoutAction == 1) {
             int left = Prefs.timeoutLeft(this, alarm.id);
             if (left < 0) left = alarm.timeoutSnoozeCount;

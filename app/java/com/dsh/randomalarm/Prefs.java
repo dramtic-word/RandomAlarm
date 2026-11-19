@@ -145,6 +145,62 @@ public class Prefs {
                 .apply();
     }
 
+    public static boolean defaultSilent(Context c) {
+        return sp(c).getBoolean("defaultSilent", false);
+    }
+
+    public static void setDefaultSilent(Context c, boolean v) {
+        sp(c).edit().putBoolean("defaultSilent", v).apply();
+    }
+
+    public static boolean timerSilentDefault(Context c) {
+        return timerBool(c, "silentDefault", false);
+    }
+
+    public static void setTimerSilentDefault(Context c, boolean v) {
+        setTimerBool(c, "silentDefault", v);
+    }
+
+    public static int timerMinRingSeconds(Context c) {
+        return Math.max(0, timerInt(c, "minRingSeconds", 5));
+    }
+
+    public static void setTimerMinRingSeconds(Context c, int v) {
+        setTimerInt(c, "minRingSeconds", Math.max(0, v));
+    }
+
+    public static int timerSnooze(Context c) {
+        return Math.max(1, timerInt(c, "snooze", 5));
+    }
+
+    public static void setTimerSnooze(Context c, int v) {
+        setTimerInt(c, "snooze", Math.max(1, v));
+    }
+
+    public static int timerTimeoutAction(Context c) {
+        return timerInt(c, "timeoutAction", 0);
+    }
+
+    public static void setTimerTimeoutAction(Context c, int v) {
+        setTimerInt(c, "timeoutAction", v);
+    }
+
+    public static int timerTimeoutSnoozeCount(Context c) {
+        return Math.max(1, timerInt(c, "timeoutSnoozeCount", 1));
+    }
+
+    public static void setTimerTimeoutSnoozeCount(Context c, int v) {
+        setTimerInt(c, "timeoutSnoozeCount", Math.max(1, v));
+    }
+
+    public static int timerTimeoutLeft(Context c) {
+        return sp(c).getInt("timer_timeoutLeft", -1);
+    }
+
+    public static void setTimerTimeoutLeft(Context c, int v) {
+        sp(c).edit().putInt("timer_timeoutLeft", v).apply();
+    }
+
     public static void setLastAlarm(Context c, String time, String label) {
         sp(c).edit()
                 .putString("lastAlarmTime", time == null ? "" : time)

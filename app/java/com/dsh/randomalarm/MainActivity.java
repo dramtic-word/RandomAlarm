@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         Prefs.applyOrientation(this);
         setContentView(R.layout.activity_main);
+        AlarmStore.migrate(this);
         listBox = findViewById(R.id.alarm_list);
         permissionBox = findViewById(R.id.permission_box);
         permissionText = findViewById(R.id.permission_text);
@@ -370,6 +371,7 @@ public class MainActivity extends Activity {
         final android.widget.CheckBox cbSilent = new android.widget.CheckBox(this);
         cbSilent.setText("静音播放");
         cbSilent.setTextColor(0xFFF2F2F7);
+        cbSilent.setChecked(Prefs.timerSilentDefault(this));
         final android.widget.CheckBox cbVibrate = new android.widget.CheckBox(this);
         cbVibrate.setText("震动");
         cbVibrate.setTextColor(0xFFF2F2F7);

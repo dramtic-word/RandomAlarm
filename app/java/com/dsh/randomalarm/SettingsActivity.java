@@ -45,8 +45,10 @@ public class SettingsActivity extends Activity {
     private String defSongUri = "";
     private String defAppPkg = "";
     private String defAppName = "";
-    private Switch swTimerFade, swTimerVibrate;
-    private Spinner spTimerFadeSec, spTimerInit, spTimerVolume, spTimerRing;
+    private Switch swDefSilent;
+    private Switch swTimerFade, swTimerVibrate, swTimerSilentDefault;
+    private Spinner spTimerFadeSec, spTimerInit, spTimerVolume, spTimerRing,
+            spTimerMinRing, spTimerSnooze, spTimerTimeoutAction, spTimerTimeoutCount;
     private TextView tvTimerFolder, tvTimerSong, tvTimerStopApp;
     private String timerFolderUri = "";
     private String timerSongUri = "";
@@ -86,6 +88,12 @@ public class SettingsActivity extends Activity {
         spTimerInit = findViewById(R.id.sp_timer_init);
         spTimerVolume = findViewById(R.id.sp_timer_volume);
         spTimerRing = findViewById(R.id.sp_timer_ring);
+        spTimerMinRing = findViewById(R.id.sp_timer_min_ring);
+        spTimerSnooze = findViewById(R.id.sp_timer_snooze);
+        spTimerTimeoutAction = findViewById(R.id.sp_timer_timeout_action);
+        spTimerTimeoutCount = findViewById(R.id.sp_timer_timeout_count);
+        swTimerSilentDefault = findViewById(R.id.sw_timer_silent_default);
+        swDefSilent = findViewById(R.id.sw_def_silent);
         tvTimerFolder = findViewById(R.id.tv_timer_folder);
         tvTimerSong = findViewById(R.id.tv_timer_song);
         tvTimerStopApp = findViewById(R.id.tv_timer_stop_app);
@@ -419,6 +427,52 @@ public class SettingsActivity extends Activity {
                 Prefs.preAlertMinutes(this), v -> Prefs.setPreAlertMinutes(this, v));
 
         // ---------- 计时器默认配置 ----------
+        swDefSilent.setChecked(Prefs.defaultSilent(this));
+        swDefSilent.setOnCheckedChangeListener((v, checked) ->
+                Prefs.setDefaultSilent(this, checked));
+        swTimerSilentDefault.setChecked(Prefs.timerSilentDefault(this));
+        swTimerSilentDefault.setOnCheckedChangeListener((v, checked) ->
+                Prefs.setTimerSilentDefault(this, checked));
+        ArrayAdapter<String> tMinRingAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, MIN_RING_TEXT);
+        tMinRingAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerMinRing.setAdapter(tMinRingAdapter);
+        String[] tSnoozeText = new String[SNOOZE.length];
+        for (int i = 0; i < SNOOZE.length; i++) tSnoozeText[i] = SNOOZE[i] + " 分钟";
+        ArrayAdapter<String> tSnoozeAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, tSnoozeText);
+        tSnoozeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerSnooze.setAdapter(tSnoozeAdapter);
+        ArrayAdapter<String> tTimeoutAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, TIMEOUT_TEXT);
+        tTimeoutAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerTimeoutAction.setAdapter(tTimeoutAdapter);
+        String[] tCountText = new String[TIMEOUT_COUNT.length];
+        for (int i = 0; i < TIMEOUT_COUNT.length; i++) tCountText[i] = TIMEOUT_COUNT[i] + " 次";
+        ArrayAdapter<String> tCountAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, tCountText);
+        tCountAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerTimeoutCount.setAdapter(tCountAdapter);
+
+        NumberSpinner.bind(this, spTimerMinRing, MIN_RING, "秒", 0, 60,
+                Prefs.timerMinRingSeconds(this), v -> Prefs.setTimerMinRingSeconds(this, v));
+        NumberSpinner.bind(this, spTimerSnooze, SNOOZE, "分钟", 1, 120,
+                Prefs.timerSnooze(this), v -> Prefs.setTimerSnooze(this, v));
+        NumberSpinner.bind(this, spTimerTimeoutCount, TIMEOUT_COUNT, "次", 1, 10,
+                Prefs.timerTimeoutSnoozeCount(this), v -> Prefs.setTimerTimeoutSnoozeCount(this, v));
+        spTimerTimeoutAction.setSelection(Prefs.timerTimeoutAction(this) == 1 ? 1 : 0);
+        spTimerTimeoutAction.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view,
+                                       int position, long id) {
+                Prefs.setTimerTimeoutAction(SettingsActivity.this, position);
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
+
         swTimerFade.setChecked(Prefs.timerFadeIn(this));
         swTimerVibrate.setChecked(Prefs.timerVibrate(this));
         swTimerFade.setOnCheckedChangeListener((v, checked) ->

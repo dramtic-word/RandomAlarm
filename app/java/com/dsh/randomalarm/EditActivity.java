@@ -236,7 +236,7 @@ public class EditActivity extends Activity {
             timeoutActionVal = Prefs.timeoutAction(this);
             picker.setHour(alarm.hour);
             picker.setMinute(alarm.minute);
-            swSilent.setChecked(false);
+            swSilent.setChecked(Prefs.defaultSilent(this));
             swFade.setChecked(Prefs.fadeIn(this));
             swVibrate.setChecked(Prefs.vibrate(this));
             swDelete.setChecked(false);

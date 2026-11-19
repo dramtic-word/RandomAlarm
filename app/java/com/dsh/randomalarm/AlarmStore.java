@@ -51,6 +51,13 @@ public class AlarmStore {
         return null;
     }
 
+    /** 把已有闹钟重新序列化一遍，补齐新版本新增的字段。 */
+    public static void migrate(Context c) {
+        List<Alarm> all = list(c);
+        if (all.isEmpty()) return;
+        write(c, all);
+    }
+
     public static void save(Context c, Alarm alarm) {
         List<Alarm> all = list(c);
         boolean replaced = false;

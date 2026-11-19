@@ -50,6 +50,15 @@
             android:visibility="gone">
 
             <Switch
+                android:id="@+id/sw_def_silent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="静音播放"
+                android:textColor="#F2F2F7"
+                android:textSize="16sp" />
+
+            <Switch
                 android:id="@+id/sw_def_fade"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -561,6 +570,15 @@
                 android:textStyle="bold" />
 
             <Switch
+                android:id="@+id/sw_timer_silent_default"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="静音播放"
+                android:textColor="#F2F2F7"
+                android:textSize="16sp" />
+
+            <Switch
                 android:id="@+id/sw_timer_fade"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -628,6 +646,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="最小响铃时长"
+                android:textColor="#9A9AA5"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/sp_timer_min_ring"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
             <Switch
                 android:id="@+id/sw_timer_vibrate"
                 android:layout_width="match_parent"
@@ -636,6 +667,45 @@
                 android:text="震动"
                 android:textColor="#F2F2F7"
                 android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="贪睡时长"
+                android:textColor="#9A9AA5"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/sp_timer_snooze"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="响铃到点后"
+                android:textColor="#9A9AA5"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/sp_timer_timeout_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="贪睡次数"
+                android:textColor="#9A9AA5"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/sp_timer_timeout_count"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="wrap_content"

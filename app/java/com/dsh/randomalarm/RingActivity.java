@@ -107,7 +107,7 @@ public class RingActivity extends Activity {
             timerLabel.setText(note.isEmpty() ? "计时器" : "计时器 · " + note);
             timerLabel.setVisibility(View.VISIBLE);
             TextView timerSnooze = findViewById(R.id.btn_snooze);
-            timerSnooze.setText(getString(R.string.snooze, Prefs.snooze(this)));
+            timerSnooze.setText(getString(R.string.snooze, Prefs.timerSnooze(this)));
         } else if (alarm != null) {
             timeView.setText(alarm.timeText());
             if (!alarm.label.isEmpty()) {
@@ -161,7 +161,7 @@ public class RingActivity extends Activity {
             seekBar.setEnabled(can);
             long start = AlarmService.ringStartAt;
             int minSec = alarm != null ? alarm.minRingSeconds
-                    : Prefs.minRingSeconds(RingActivity.this);
+                    : Prefs.timerMinRingSeconds(RingActivity.this);
             if (start > 0 && minSec > 0) {
                 long left = minSec * 1000L - (System.currentTimeMillis() - start);
                 if (left > 0) {
@@ -208,7 +208,7 @@ public class RingActivity extends Activity {
     }
 
     private int defaultSnoozeMinutes() {
-        return alarm != null ? alarm.snoozeMinutes : Prefs.snooze(this);
+        return alarm != null ? alarm.snoozeMinutes : Prefs.timerSnooze(this);
     }
 
     private void showSnoozePicker() {
@@ -224,7 +224,7 @@ public class RingActivity extends Activity {
     private boolean canOperate() {
         long start = AlarmService.ringStartAt;
         if (start <= 0) return true;
-        int minSec = alarm != null ? alarm.minRingSeconds : Prefs.minRingSeconds(this);
+        int minSec = alarm != null ? alarm.minRingSeconds : Prefs.timerMinRingSeconds(this);
         return System.currentTimeMillis() - start >= minSec * 1000L;
     }
 
