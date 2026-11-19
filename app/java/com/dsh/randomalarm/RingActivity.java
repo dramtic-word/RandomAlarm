@@ -195,7 +195,7 @@ public class RingActivity extends Activity {
     }
 
     private void launchChosenApp() {
-        String pkg = alarm != null ? alarm.appPackage : Prefs.defaultAppPackage(this);
+        String pkg = alarm != null ? alarm.appPackage : Prefs.timerAppPackage(this);
         if (pkg == null || pkg.isEmpty()) return;
         try {
             Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);

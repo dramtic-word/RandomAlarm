@@ -16,6 +16,9 @@ public class SettingsActivity extends Activity {
     private static final int REQ_FOLDER = 300;
     private static final int REQ_SONG = 301;
     private static final int REQ_APP = 302;
+    private static final int REQ_TIMER_FOLDER = 303;
+    private static final int REQ_TIMER_SONG = 304;
+    private static final int REQ_TIMER_APP = 305;
     private static final int[] SNOOZE = {5, 10, 15, 20, 30};
     private static final int[] FADE_SEC = {30, 60, 120, 300, 600};
     private static final String[] FADE_TEXT = {"30 秒", "1 分钟", "2 分钟", "5 分钟", "10 分钟"};
@@ -42,6 +45,13 @@ public class SettingsActivity extends Activity {
     private String defSongUri = "";
     private String defAppPkg = "";
     private String defAppName = "";
+    private Switch swTimerFade, swTimerVibrate;
+    private Spinner spTimerFadeSec, spTimerInit, spTimerVolume, spTimerRing;
+    private TextView tvTimerFolder, tvTimerSong, tvTimerStopApp;
+    private String timerFolderUri = "";
+    private String timerSongUri = "";
+    private String timerAppPkg = "";
+    private String timerAppName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +80,15 @@ public class SettingsActivity extends Activity {
         spPreAlert = findViewById(R.id.sp_pre_alert);
         presetBox = findViewById(R.id.preset_box);
         tvFolder = findViewById(R.id.tv_def_folder);
+        swTimerFade = findViewById(R.id.sw_timer_fade);
+        swTimerVibrate = findViewById(R.id.sw_timer_vibrate);
+        spTimerFadeSec = findViewById(R.id.sp_timer_fade_sec);
+        spTimerInit = findViewById(R.id.sp_timer_init);
+        spTimerVolume = findViewById(R.id.sp_timer_volume);
+        spTimerRing = findViewById(R.id.sp_timer_ring);
+        tvTimerFolder = findViewById(R.id.tv_timer_folder);
+        tvTimerSong = findViewById(R.id.tv_timer_song);
+        tvTimerStopApp = findViewById(R.id.tv_timer_stop_app);
 
         String[] snoozeText = new String[SNOOZE.length];
         for (int i = 0; i < SNOOZE.length; i++) snoozeText[i] = SNOOZE[i] + " 分钟";
@@ -399,6 +418,74 @@ public class SettingsActivity extends Activity {
         NumberSpinner.bind(this, spPreAlert, PRE_ALERT, "分钟", 0, 120,
                 Prefs.preAlertMinutes(this), v -> Prefs.setPreAlertMinutes(this, v));
 
+        // ---------- 计时器默认配置 ----------
+        swTimerFade.setChecked(Prefs.timerFadeIn(this));
+        swTimerVibrate.setChecked(Prefs.timerVibrate(this));
+        swTimerFade.setOnCheckedChangeListener((v, checked) ->
+                findViewById(R.id.fade_group_timer).setVisibility(
+                        checked ? View.VISIBLE : View.GONE));
+        findViewById(R.id.fade_group_timer).setVisibility(
+                swTimerFade.isChecked() ? View.VISIBLE : View.GONE);
+        swTimerVibrate.setOnCheckedChangeListener((v, checked) ->
+                Prefs.setTimerVibrate(this, checked));
+
+        ArrayAdapter<String> tFadeAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, FADE_TEXT);
+        tFadeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerFadeSec.setAdapter(tFadeAdapter);
+        String[] tInitText = new String[INIT_VOL.length];
+        for (int i = 0; i < INIT_VOL.length; i++) tInitText[i] = INIT_VOL[i] + "%";
+        ArrayAdapter<String> tInitAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, tInitText);
+        tInitAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerInit.setAdapter(tInitAdapter);
+        String[] tVolText = new String[VOL.length];
+        for (int i = 0; i < VOL.length; i++) tVolText[i] = VOL[i] + "%";
+        ArrayAdapter<String> tVolAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, tVolText);
+        tVolAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerVolume.setAdapter(tVolAdapter);
+        ArrayAdapter<String> tRingAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, RING_TEXT);
+        tRingAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTimerRing.setAdapter(tRingAdapter);
+
+        NumberSpinner.bind(this, spTimerFadeSec, FADE_SEC, "秒", 5, 600,
+                Prefs.timerFadeSeconds(this), v -> Prefs.setTimerFadeSeconds(this, v));
+        NumberSpinner.bind(this, spTimerInit, INIT_VOL, "%", 5, 100,
+                Prefs.timerInitialVolume(this), v -> Prefs.setTimerInitialVolume(this, v));
+        NumberSpinner.bind(this, spTimerVolume, VOL, "%", 5, 100,
+                Prefs.timerMaxVolume(this), v -> Prefs.setTimerMaxVolume(this, v));
+        NumberSpinner.bind(this, spTimerRing, RING_SEC, "秒", 0, 3600,
+                Prefs.timerRingSeconds(this), v -> Prefs.setTimerRingSeconds(this, v));
+
+        timerFolderUri = Prefs.timerFolderUri(this);
+        tvTimerFolder.setText(folderLabel(timerFolderUri));
+        timerSongUri = Prefs.timerSongUri(this);
+        updateTimerSongText();
+        timerAppPkg = Prefs.timerAppPackage(this);
+        timerAppName = Prefs.timerAppName(this);
+        updateTimerStopAppText();
+        findViewById(R.id.btn_timer_pick).setOnClickListener(v -> pickTimerFolder());
+        findViewById(R.id.btn_timer_clear).setOnClickListener(v -> {
+            timerFolderUri = "";
+            Prefs.setTimerFolderUri(this, "");
+            tvTimerFolder.setText(folderLabel(""));
+        });
+        findViewById(R.id.btn_timer_pick_song).setOnClickListener(v -> pickTimerSong());
+        findViewById(R.id.btn_timer_clear_song).setOnClickListener(v -> {
+            timerSongUri = "";
+            Prefs.setTimerSongUri(this, "");
+            updateTimerSongText();
+        });
+        findViewById(R.id.btn_timer_pick_app).setOnClickListener(v -> pickTimerApp());
+        findViewById(R.id.btn_timer_clear_app).setOnClickListener(v -> {
+            timerAppPkg = "";
+            timerAppName = "";
+            Prefs.setTimerApp(this, "", "");
+            updateTimerStopAppText();
+        });
+
         findViewById(R.id.btn_def_pick).setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -672,7 +759,7 @@ public class SettingsActivity extends Activity {
         final android.widget.CheckBox cbVibrate = new android.widget.CheckBox(this);
         cbVibrate.setText("震动");
         cbVibrate.setTextColor(0xFFF2F2F7);
-        cbVibrate.setChecked(Prefs.vibrate(this));
+        cbVibrate.setChecked(Prefs.timerVibrate(this));
         android.widget.LinearLayout cbRow = new android.widget.LinearLayout(this);
         cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         cbRow.addView(cbSilent);
@@ -775,6 +862,84 @@ public class SettingsActivity extends Activity {
             if (defAppName == null) defAppName = "";
             Prefs.setDefaultApp(this, defAppPkg, defAppName);
             updateDefStopAppText();
+        }
+        if (requestCode == REQ_TIMER_FOLDER && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {
+            }
+            timerFolderUri = uri.toString();
+            Prefs.setTimerFolderUri(this, timerFolderUri);
+            tvTimerFolder.setText(folderLabel(timerFolderUri));
+        }
+        if (requestCode == REQ_TIMER_SONG && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {
+            }
+            timerSongUri = uri.toString();
+            Prefs.setTimerSongUri(this, timerSongUri);
+            updateTimerSongText();
+        }
+        if (requestCode == REQ_TIMER_APP && resultCode == RESULT_OK && data != null) {
+            timerAppPkg = data.getStringExtra(AppPickerActivity.EXTRA_PACKAGE);
+            timerAppName = data.getStringExtra(AppPickerActivity.EXTRA_NAME);
+            if (timerAppPkg == null) timerAppPkg = "";
+            if (timerAppName == null) timerAppName = "";
+            Prefs.setTimerApp(this, timerAppPkg, timerAppName);
+            updateTimerStopAppText();
+        }
+    }
+
+    private void pickTimerFolder() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(i, REQ_TIMER_FOLDER);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void pickTimerSong() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("audio/*");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(i, REQ_TIMER_SONG);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void pickTimerApp() {
+        try {
+            startActivityForResult(new Intent(this, AppPickerActivity.class), REQ_TIMER_APP);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void updateTimerSongText() {
+        if (tvTimerSong == null) return;
+        if (timerSongUri == null || timerSongUri.isEmpty()) {
+            tvTimerSong.setText("指定歌曲：未指定（随机播放）");
+        } else {
+            tvTimerSong.setText("指定歌曲：" + MusicLibrary.displayName(this, Uri.parse(timerSongUri)));
+        }
+    }
+
+    private void updateTimerStopAppText() {
+        if (tvTimerStopApp == null) return;
+        if (timerAppPkg == null || timerAppPkg.isEmpty()) {
+            tvTimerStopApp.setText("停止后打开：不打开");
+        } else {
+            tvTimerStopApp.setText("停止后打开："
+                    + (timerAppName == null || timerAppName.isEmpty() ? timerAppPkg : timerAppName));
         }
     }
 

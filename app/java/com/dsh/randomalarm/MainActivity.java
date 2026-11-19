@@ -373,7 +373,7 @@ public class MainActivity extends Activity {
         final android.widget.CheckBox cbVibrate = new android.widget.CheckBox(this);
         cbVibrate.setText("震动");
         cbVibrate.setTextColor(0xFFF2F2F7);
-        cbVibrate.setChecked(Prefs.vibrate(this));
+        cbVibrate.setChecked(Prefs.timerVibrate(this));
         android.widget.LinearLayout cbRow = new android.widget.LinearLayout(this);
         cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         cbRow.addView(cbSilent);

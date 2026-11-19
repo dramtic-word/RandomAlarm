@@ -555,6 +555,217 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:text="计时器默认配置"
+                android:textColor="#F2F2F7"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Switch
+                android:id="@+id/sw_timer_fade"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="音量渐强"
+                android:textColor="#F2F2F7"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:id="@+id/fade_group_timer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="渐强时长"
+                    android:textColor="#9A9AA5"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/sp_timer_fade_sec"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="初始音量"
+                    android:textColor="#9A9AA5"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/sp_timer_init"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="音量上限"
+                android:textColor="#9A9AA5"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/sp_timer_volume"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="响铃时长"
+                android:textColor="#9A9AA5"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/sp_timer_ring"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Switch
+                android:id="@+id/sw_timer_vibrate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="震动"
+                android:textColor="#F2F2F7"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="音乐来源"
+                android:textColor="#9A9AA5"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tv_timer_folder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="全部本地音乐"
+                android:textColor="#F2F2F7"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_timer_pick"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="#26262E"
+                    android:text="选择文件夹"
+                    android:textAllCaps="false"
+                    android:textColor="#B9A6FF"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btn_timer_clear"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    android:background="#26262E"
+                    android:text="恢复全部音乐"
+                    android:textAllCaps="false"
+                    android:textColor="#9A9AA5"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_timer_song"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="指定歌曲：未指定（随机播放）"
+                android:textColor="#F2F2F7"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_timer_pick_song"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="#26262E"
+                    android:text="指定歌曲"
+                    android:textAllCaps="false"
+                    android:textColor="#B9A6FF"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btn_timer_clear_song"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    android:background="#26262E"
+                    android:text="取消指定"
+                    android:textAllCaps="false"
+                    android:textColor="#9A9AA5"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_timer_stop_app"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="停止后打开：不打开"
+                android:textColor="#F2F2F7"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_timer_pick_app"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="#26262E"
+                    android:text="选择应用"
+                    android:textAllCaps="false"
+                    android:textColor="#B9A6FF"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btn_timer_clear_app"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    android:background="#26262E"
+                    android:text="不打开"
+                    android:textAllCaps="false"
+                    android:textColor="#9A9AA5"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
                 android:text="计时器快捷时间"
                 android:textColor="#9A9AA5"
                 android:textSize="14sp" />

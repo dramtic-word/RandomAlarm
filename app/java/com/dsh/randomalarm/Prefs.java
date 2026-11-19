@@ -48,6 +48,103 @@ public class Prefs {
         return sp(c).getString("timerLabel", "");
     }
 
+    // ---------- 计时器独立的默认配置 ----------
+
+    private static int timerInt(Context c, String key, int def) {
+        return sp(c).getInt("timer_" + key, def);
+    }
+
+    private static void setTimerInt(Context c, String key, int v) {
+        sp(c).edit().putInt("timer_" + key, v).apply();
+    }
+
+    private static boolean timerBool(Context c, String key, boolean def) {
+        return sp(c).getBoolean("timer_" + key, def);
+    }
+
+    private static void setTimerBool(Context c, String key, boolean v) {
+        sp(c).edit().putBoolean("timer_" + key, v).apply();
+    }
+
+    public static boolean timerFadeIn(Context c) {
+        return timerBool(c, "fadeIn", true);
+    }
+
+    public static void setTimerFadeIn(Context c, boolean v) {
+        setTimerBool(c, "fadeIn", v);
+    }
+
+    public static int timerFadeSeconds(Context c) {
+        return Math.max(5, timerInt(c, "fadeSeconds", 60));
+    }
+
+    public static void setTimerFadeSeconds(Context c, int v) {
+        setTimerInt(c, "fadeSeconds", Math.max(5, v));
+    }
+
+    public static int timerMaxVolume(Context c) {
+        return Math.max(5, Math.min(100, timerInt(c, "maxVolume", 100)));
+    }
+
+    public static void setTimerMaxVolume(Context c, int v) {
+        setTimerInt(c, "maxVolume", v);
+    }
+
+    public static int timerInitialVolume(Context c) {
+        return Math.max(5, Math.min(100, timerInt(c, "initialVolume", 15)));
+    }
+
+    public static void setTimerInitialVolume(Context c, int v) {
+        setTimerInt(c, "initialVolume", v);
+    }
+
+    public static int timerRingSeconds(Context c) {
+        return Math.max(0, timerInt(c, "ringSeconds", 0));
+    }
+
+    public static void setTimerRingSeconds(Context c, int v) {
+        setTimerInt(c, "ringSeconds", Math.max(0, v));
+    }
+
+    public static boolean timerVibrate(Context c) {
+        return timerBool(c, "vibrate", true);
+    }
+
+    public static void setTimerVibrate(Context c, boolean v) {
+        setTimerBool(c, "vibrate", v);
+    }
+
+    public static String timerFolderUri(Context c) {
+        return sp(c).getString("timer_folderUri", "");
+    }
+
+    public static void setTimerFolderUri(Context c, String v) {
+        sp(c).edit().putString("timer_folderUri", v == null ? "" : v).apply();
+    }
+
+    public static String timerSongUri(Context c) {
+        return sp(c).getString("timer_songUri", "");
+    }
+
+    public static void setTimerSongUri(Context c, String v) {
+        sp(c).edit().putString("timer_songUri", v == null ? "" : v).apply();
+    }
+
+    public static String timerAppPackage(Context c) {
+        return sp(c).getString("timer_appPackage", "");
+    }
+
+    public static String timerAppName(Context c) {
+        return sp(c).getString("timer_appName", "");
+    }
+
+    public static void setTimerApp(Context c, String pkg, String name) {
+        sp(c).edit()
+                .putString("timer_appPackage", pkg == null ? "" : pkg)
+                .putString("timer_appName", name == null ? "" : name)
+                .apply();
+    }
+
     public static void setLastAlarm(Context c, String time, String label) {
         sp(c).edit()
                 .putString("lastAlarmTime", time == null ? "" : time)

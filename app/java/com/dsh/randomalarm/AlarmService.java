@@ -262,21 +262,21 @@ public class AlarmService extends Service {
             currentTitle = "静音计时器";
             currentArtist = "只震动，不发声";
             HistoryStore.add(this, "静音", "静音计时器");
-            if (Prefs.ringSeconds(this) > 0) {
-                handler.postDelayed(ringTimeout, Prefs.ringSeconds(this) * 1000L);
+            if (Prefs.timerRingSeconds(this) > 0) {
+                handler.postDelayed(ringTimeout, Prefs.timerRingSeconds(this) * 1000L);
             }
             return;
         }
         playRandomStart = Prefs.randomStart(this);
         playStartMin = Prefs.randomStartMin(this);
         playStartMax = Prefs.randomStartMax(this);
-        playFadeIn = alarm != null ? alarm.fadeIn : Prefs.fadeIn(this);
-        fadeDurationSec = alarm != null ? alarm.fadeSeconds : Prefs.fadeSeconds(this);
-        maxVolume = (alarm != null ? alarm.maxVolume : Prefs.maxVolume(this)) / 100f;
-        initialVolumePercent = alarm != null ? alarm.initialVolume : Prefs.initialVolume(this);
-        ringSeconds = alarm != null ? alarm.ringSeconds : Prefs.ringSeconds(this);
-        String folder = alarm != null ? alarm.folderUri : Prefs.folderUri(this);
-        String song = alarm != null ? alarm.songUri : Prefs.songUri(this);
+        playFadeIn = alarm != null ? alarm.fadeIn : Prefs.timerFadeIn(this);
+        fadeDurationSec = alarm != null ? alarm.fadeSeconds : Prefs.timerFadeSeconds(this);
+        maxVolume = (alarm != null ? alarm.maxVolume : Prefs.timerMaxVolume(this)) / 100f;
+        initialVolumePercent = alarm != null ? alarm.initialVolume : Prefs.timerInitialVolume(this);
+        ringSeconds = alarm != null ? alarm.ringSeconds : Prefs.timerRingSeconds(this);
+        String folder = alarm != null ? alarm.folderUri : Prefs.timerFolderUri(this);
+        String song = alarm != null ? alarm.songUri : Prefs.timerSongUri(this);
         Uri uri;
         if (song != null && !song.isEmpty()) {
             uri = Uri.parse(song);
