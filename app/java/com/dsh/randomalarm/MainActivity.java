@@ -31,6 +31,8 @@ public class MainActivity extends Activity {
     private TextView permissionText;
     private View nextBox;
     private TextView nextTime, nextInfo, nextCountdown;
+    private View lastBox;
+    private TextView lastInfo;
     private TextView tvNow;
     private TextView btnSkipNext;
     private View timerBox;
@@ -59,6 +61,8 @@ public class MainActivity extends Activity {
         nextTime = findViewById(R.id.next_time);
         nextInfo = findViewById(R.id.next_info);
         nextCountdown = findViewById(R.id.next_countdown);
+        lastBox = findViewById(R.id.last_box);
+        lastInfo = findViewById(R.id.last_info);
         tvNow = findViewById(R.id.tv_now);
         timerBox = findViewById(R.id.timer_box);
         timerList = findViewById(R.id.timer_list);
@@ -127,6 +131,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateNext() {
+        updateLastAlarm();
         long now = System.currentTimeMillis();
         Alarm best = null;
         long bestAt = Long.MAX_VALUE;
@@ -205,6 +210,17 @@ public class MainActivity extends Activity {
         HistoryStore.add(this, "恢复", a.timeText());
         render();
         updateNext();
+    }
+
+    private void updateLastAlarm() {
+        if (lastBox == null) return;
+        String label = Prefs.lastAlarmLabel(this);
+        if (label == null || label.isEmpty()) {
+            lastBox.setVisibility(View.GONE);
+        } else {
+            lastBox.setVisibility(View.VISIBLE);
+            lastInfo.setText(Prefs.lastAlarmTime(this) + " · " + label);
+        }
     }
 
     private String formatDuration(long ms) {
@@ -362,9 +378,6 @@ public class MainActivity extends Activity {
         cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         cbRow.addView(cbSilent);
         cbRow.addView(cbVibrate);
-        cbVibrate.setVisibility(View.GONE);
-        cbSilent.setOnCheckedChangeListener((v, checked) ->
-                cbVibrate.setVisibility(checked ? View.VISIBLE : View.GONE));
         box.addView(cbRow);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("自定义计时")

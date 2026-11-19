@@ -21,6 +21,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             alarm.snoozeAt = 0;
             AlarmStore.save(app, alarm);
         }
+        if (alarm != null && !alarm.label.isEmpty()) {
+            Prefs.setLastAlarm(app, alarm.timeText(), alarm.label);
+        }
 
         // 重复闹钟先排下一次，避免用户不点停止就错过明天（贪睡到点不重排）
         HistoryStore.add(app, "触发", (snoozeFire ? "贪睡到点 " : "闹钟 ")

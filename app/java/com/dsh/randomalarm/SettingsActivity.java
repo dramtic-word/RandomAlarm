@@ -611,9 +611,6 @@ public class SettingsActivity extends Activity {
         cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         cbRow.addView(cbSilent);
         cbRow.addView(cbVibrate);
-        cbVibrate.setVisibility(p.silent ? View.VISIBLE : View.GONE);
-        cbSilent.setOnCheckedChangeListener((v, checked) ->
-                cbVibrate.setVisibility(checked ? View.VISIBLE : View.GONE));
         box.addView(cbRow);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("编辑快捷时间")
@@ -667,9 +664,7 @@ public class SettingsActivity extends Activity {
         cbRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         cbRow.addView(cbSilent);
         cbRow.addView(cbVibrate);
-        cbVibrate.setVisibility(View.GONE);
-        cbSilent.setOnCheckedChangeListener((v, checked) ->
-                cbVibrate.setVisibility(checked ? View.VISIBLE : View.GONE));
+        box.addView(cbRow);
         box.addView(cbRow);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("添加快捷时间")

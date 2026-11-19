@@ -48,6 +48,21 @@ public class Prefs {
         return sp(c).getString("timerLabel", "");
     }
 
+    public static void setLastAlarm(Context c, String time, String label) {
+        sp(c).edit()
+                .putString("lastAlarmTime", time == null ? "" : time)
+                .putString("lastAlarmLabel", label == null ? "" : label)
+                .apply();
+    }
+
+    public static String lastAlarmTime(Context c) {
+        return sp(c).getString("lastAlarmTime", "");
+    }
+
+    public static String lastAlarmLabel(Context c) {
+        return sp(c).getString("lastAlarmLabel", "");
+    }
+
     public static int coverBrightness(Context c) {
         return Math.max(10, Math.min(100, sp(c).getInt("coverBrightness", 60)));
     }
