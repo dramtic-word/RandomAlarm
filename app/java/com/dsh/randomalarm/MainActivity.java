@@ -216,7 +216,7 @@ public class MainActivity extends Activity {
     private void updateLastAlarm() {
         if (lastBox == null) return;
         String label = Prefs.lastAlarmLabel(this);
-        if (label == null || label.isEmpty()) {
+        if (label == null || label.isEmpty() || !Prefs.lastAlarmIsToday(this)) {
             lastBox.setVisibility(View.GONE);
         } else {
             lastBox.setVisibility(View.VISIBLE);

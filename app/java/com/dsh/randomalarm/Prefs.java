@@ -205,7 +205,13 @@ public class Prefs {
         sp(c).edit()
                 .putString("lastAlarmTime", time == null ? "" : time)
                 .putString("lastAlarmLabel", label == null ? "" : label)
+                .putString("lastAlarmDay", dayKey())
                 .apply();
+    }
+
+    private static String dayKey() {
+        return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+                .format(new java.util.Date());
     }
 
     public static String lastAlarmTime(Context c) {
@@ -214,6 +220,14 @@ public class Prefs {
 
     public static String lastAlarmLabel(Context c) {
         return sp(c).getString("lastAlarmLabel", "");
+    }
+
+    public static String lastAlarmDay(Context c) {
+        return sp(c).getString("lastAlarmDay", "");
+    }
+
+    public static boolean lastAlarmIsToday(Context c) {
+        return dayKey().equals(lastAlarmDay(c));
     }
 
     public static void setDefaultApp(Context c, String pkg, String name) {

@@ -10,8 +10,8 @@ android {
         applicationId "com.dsh.randomalarm"
         minSdk 26
         targetSdk 34
-        versionCode 62
-        versionName "6.11"
+        versionCode 63
+        versionName "6.12"
     }
 
     buildTypes {
