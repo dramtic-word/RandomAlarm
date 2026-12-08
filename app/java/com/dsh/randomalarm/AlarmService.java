@@ -451,11 +451,16 @@ public class AlarmService extends Service {
         it.id = System.currentTimeMillis() * 1000L + (long) (Math.random() * 1000);
         it.at = at;
         it.label = label.isEmpty() ? "贪睡" : "贪睡 · " + label;
+        // 贪睡沿用本次计时器的静音/震动设置
+        it.silent = timerSilentNow;
+        it.vibrate = timerVibrateNow;
         TimerStore.add(this, it);
         Intent i = new Intent(this, TimerReceiver.class);
         i.setAction(ACTION_TIMER);
         i.putExtra("timerId", it.id);
         i.putExtra("timerLabel", it.label);
+        i.putExtra("timerSilent", it.silent);
+        i.putExtra("timerVibrate", it.vibrate);
         PendingIntent pi = PendingIntent.getBroadcast(this, (int) (it.id ^ (it.id >>> 32)), i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
